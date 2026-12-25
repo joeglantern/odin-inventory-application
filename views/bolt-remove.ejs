@@ -1,0 +1,12 @@
+<%- include("partials/top") %>
+<p class="crumb"><a href="/bolts/<%= bolt.id %>"><%= bolt.name %></a></p>
+<h1>Remove this bolt?</h1>
+<div class="removing">
+  <div class="swatch small"><%- include("partials/cloth", { pattern: bolt.pattern, colour: bolt.colour }) %></div>
+  <p><strong><%= bolt.name %></strong> and its <span class="num"><%= cloth.metres(bolt.tenths) %> m</span> come off <%= bolt.shelfName %>. This can't be undone.</p>
+</div>
+<form class="form" method="POST" action="/bolts/<%= bolt.id %>/remove" novalidate data-check>
+  <%- include("partials/password", { errors }) %>
+  <p class="actions"><button class="button danger" type="submit">Remove bolt</button><a class="text-button" href="/bolts/<%= bolt.id %>">Keep it</a></p>
+</form>
+<%- include("partials/bottom") %>

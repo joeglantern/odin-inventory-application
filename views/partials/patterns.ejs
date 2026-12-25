@@ -1,0 +1,9 @@
+<svg class="defs" aria-hidden="true" focusable="false"><defs>
+<% for (const d of cloth.DYES) { const ink = d.id === "white" ? "#1f1d1a" : "#ffffff"; const o = d.id === "white" ? "0.55" : "0.6"; %>
+<pattern id="p-plain-<%= d.id %>" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="<%= d.hex %>"/><path d="M0 4H8" stroke="<%= ink %>" stroke-opacity="0.12"/></pattern>
+<pattern id="p-stripes-<%= d.id %>" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="<%= d.hex %>"/><rect x="2" width="3" height="14" fill="<%= ink %>" fill-opacity="<%= o %>"/><rect x="8" width="1.5" height="14" fill="<%= ink %>" fill-opacity="<%= o %>"/></pattern>
+<pattern id="p-checks-<%= d.id %>" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="<%= d.hex %>"/><rect width="8" height="16" fill="<%= ink %>" fill-opacity="0.3"/><rect width="16" height="8" fill="<%= ink %>" fill-opacity="0.3"/></pattern>
+<pattern id="p-dots-<%= d.id %>" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="<%= d.hex %>"/><circle cx="3" cy="3" r="2.2" fill="<%= ink %>" fill-opacity="<%= o %>"/><circle cx="9" cy="9" r="2.2" fill="<%= ink %>" fill-opacity="<%= o %>"/></pattern>
+<pattern id="p-waves-<%= d.id %>" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="<%= d.hex %>"/><path d="M0 5C5 0 5 0 10 5S15 10 20 5" fill="none" stroke="<%= ink %>" stroke-opacity="<%= o %>" stroke-width="2"/></pattern>
+<% } %>
+</defs></svg>

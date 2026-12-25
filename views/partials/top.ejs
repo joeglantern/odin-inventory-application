@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title === "Bolt Shelf" ? title : `${title} · Bolt Shelf` %></title>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Semi+Condensed:wght@600&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<%- include("patterns") %>
+<header class="bar">
+  <a class="brand" href="/"<%- path === "/" ? ' aria-current="page"' : "" %>><img src="/mark.svg" width="28" height="28" alt="">Bolt Shelf</a>
+  <nav aria-label="Shop">
+    <a href="/"<%- path === "/" ? ' aria-current="page"' : "" %>>Shelves</a>
+    <a href="/bolts/new"<%- path === "/bolts/new" ? ' aria-current="page"' : "" %>>New bolt</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">

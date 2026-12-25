@@ -1,0 +1,20 @@
+<%- include("partials/top") %>
+<% const action = locals.editing ? `/shelves/${shelf.id}/edit` : "/shelves/new"; const count = Object.keys(errors).length; %>
+<p class="crumb"><a href="<%= locals.editing ? `/shelves/${shelf.id}` : "/" %>"><%= locals.editing ? shelf.name : "All shelves" %></a></p>
+<h1><%= locals.editing ? "Edit shelf" : "New shelf" %></h1>
+<% if (count) { %><p class="form-error" role="alert"><%= count === 1 ? "One thing to fix" : `${count} things to fix` %> before this can be saved.</p><% } %>
+<form class="form" method="POST" action="<%= action %>" novalidate data-check>
+  <div class="field<%= errors.name ? " bad" : "" %>">
+    <label for="name">Name</label>
+    <input id="name" name="name" value="<%= values.name %>" maxlength="<%= cloth.LIMITS.shelf %>" required data-empty="Give the shelf a name." autocomplete="off"<%- errors.name ? ' aria-invalid="true" aria-describedby="name-error"' : "" %>>
+    <% if (errors.name) { %><p class="error" id="name-error"><%= errors.name %></p><% } %>
+  </div>
+  <div class="field<%= errors.about ? " bad" : "" %>">
+    <label for="about">What goes on it <span class="optional">(optional)</span></label>
+    <textarea id="about" name="about" rows="3" maxlength="<%= cloth.LIMITS.about %>"<%- errors.about ? ' aria-invalid="true" aria-describedby="about-error"' : "" %>><%= values.about %></textarea>
+    <% if (errors.about) { %><p class="error" id="about-error"><%= errors.about %></p><% } %>
+  </div>
+  <% if (locals.editing) { %><%- include("partials/password", { errors }) %><% } %>
+  <p class="actions"><button class="button" type="submit"><%= locals.editing ? "Save shelf" : "Put up shelf" %></button><a class="text-button" href="<%= locals.editing ? `/shelves/${shelf.id}` : "/" %>">Cancel</a></p>
+</form>
+<%- include("partials/bottom") %>

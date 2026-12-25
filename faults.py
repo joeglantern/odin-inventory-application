@@ -1,0 +1,46 @@
+# Plants each fault in turn, runs the tests, puts the file back. Every line should say CAUGHT.
+import subprocess
+FILES = {}
+def run(name, path, a, b):
+    src = FILES.setdefault(path, open(path, encoding='utf-8').read())
+    assert a in src, (name, a)
+    open(path, 'w', encoding='utf-8', newline='\n').write(src.replace(a, b, 1))
+    try:
+        r = subprocess.run('node --env-file-if-exists=.env --test', shell=True, capture_output=True, text=True, timeout=180)
+        code = r.returncode
+    finally:
+        open(path, 'w', encoding='utf-8', newline='\n').write(src)
+    print(name, '->', 'CAUGHT' if code else 'MISSED', flush=True)
+
+run("cascade instead of restrict", "db/schema.js", "ON DELETE RESTRICT", "ON DELETE CASCADE")
+run("no unique shelf name", "db/schema.js", "CREATE UNIQUE INDEX IF NOT EXISTS shelves_name_once", "CREATE INDEX IF NOT EXISTS shelves_name_once")
+run("seed runs twice", "db/schema.js", "WHERE NOT EXISTS (SELECT 1 FROM shelves)", "WHERE true")
+run("no seed lock", "db/populatedb.js", 'await client.query("SELECT pg_advisory_xact_lock(1717)");', "")
+run("half metres rounded away", "cloth.js", ": (tenths / 10).toFixed(1));", ": String(Math.round(tenths / 10)));")
+run("two decimals allowed", "cloth.js", r"/^\d{1,4}(\.\d)?$/", r"/^\d{1,4}(\.\d{1,2})?$/")
+run("price zero allowed", "cloth.js", "else if (price < 1 ||", "else if (price < 0 ||")
+run("any colour allowed", "cloth.js", 'if (!dye(values.colour)) errors.colour = "Pick a colour.";', "")
+run("unknown shelf allowed", "cloth.js", "if (!shelfId || !shelfIds.includes(shelfId))", "if (!shelfId)")
+run("array field accepted", "cloth.js", '(typeof value === "string" ? value : "")', '(Array.isArray(value) ? value.join(",") : (value ?? ""))')
+run("length in UTF-16 units", "cloth.js", "export const length = (value) => [...value].length;", "export const length = (value) => value.length;")
+run("edit without password", "routes/shop.js", '    const verdict = passwordOk(req);\n    if (verdict !== "ok") errors.password = passwordError(verdict);\n    if (row && !errors.password) {', '    const verdict = "ok";\n    if (row && !errors.password) {')
+run("bolt removal without password", "routes/shop.js", '    const verdict = passwordOk(req);\n    if (verdict === "ok") {\n      await db.removeBolt', '    const verdict = "ok";\n    if (verdict === "ok") {\n      await db.removeBolt')
+run("password compared loosely", "admin.js", "timingSafeEqual(digest(typed), want)", "digest(typed.trim().toLowerCase()).equals(digest(secret.toLowerCase()))")
+run("short admin password allowed", "admin.js", "secret.length < 12", "secret.length < 1")
+run("no lockout", "app.js", "blocked(ip) { return fresh(ip).length >= limit; }", "blocked() { return false; }")
+run("lockout never expires", "app.js", ".filter((t) => now() - t < windowMs)", "")
+run("move to the same shelf", "routes/shop.js", "if (!target || target === shelf.id ||", "if (!target ||")
+run("shelf left up after the move", "db/queries.js", '    const gone = await client.query("DELETE FROM shelves WHERE id = $1", [id]);', '    const gone = await client.query("DELETE FROM shelves WHERE id = $1 AND false", [id]);')
+run("string-built insert", "db/queries.js", "VALUES ($1, $2) RETURNING id\", [name, about]", "VALUES ('${name}', '${about}') RETURNING id\"")
+run("name printed raw", "views/shelf.ejs", '<h2><a href="/bolts/<%= b.id %>"><%= b.name %></a></h2>', '<h2><a href="/bolts/<%= b.id %>"><%- b.name %></a></h2>')
+run("about printed raw", "views/shelf.ejs", '<p class="lede"><%= shelf.about %></p>', '<p class="lede"><%- shelf.about %></p>')
+run("typed text lost", "routes/shop.js", "    res.status(400);\n    await boltForm(res, { values, errors });", "    res.status(400);\n    await boltForm(res, { values: blankBolt, errors });")
+run("errors with 200", "routes/shop.js", "    res.status(400);\n    shelfForm(res, { values, errors });", "    shelfForm(res, { values, errors });")
+run("redirect 302", "routes/shop.js", "return res.redirect(303, `/shelves/${id}`);", "return res.redirect(`/shelves/${id}`);")
+run("loose ids", "routes/shop.js", r'if (!/^[1-9]\d{0,8}$/.test(raw)) return next("route");', 'if (!/^\\d+$/.test(raw)) return next("route");')
+run("router not strict", "routes/shop.js", "Router({ strict: true, caseSensitive: true })", "Router()")
+run("wrong tape scale", "cloth.js", "Math.max(TAPE_METRES, Math.ceil(", "Math.max(TAPE_METRES * 2, Math.ceil(")
+run("no low-stock mark", "views/shelf.ejs", "const low = b.tenths > 0 && b.tenths < LOW_TENTHS;", "const low = false;")
+run("db error shown", "app.js", '    res.status(status).render("problem", { title: "Something went wrong", message });', '    res.status(status).render("problem", { title: "Something went wrong", message: status === 500 ? String(err.message) : message });')
+run("no body limit", "app.js", 'limit: "16kb"', 'limit: "1mb"')
+run("CSP dropped", "app.js", '"Content-Security-Policy"', '"X-CSP-Off"')

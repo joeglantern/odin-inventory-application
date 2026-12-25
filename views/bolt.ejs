@@ -1,0 +1,19 @@
+<%- include("partials/top") %>
+<% const { metres, ksh, worth, dyeOf, patternName, LOW_TENTHS } = cloth; %>
+<p class="crumb"><a href="/shelves/<%= bolt.shelfId %>"><%= bolt.shelfName %></a></p>
+<article class="bolt">
+  <div class="swatch"><%- include("partials/cloth", { pattern: bolt.pattern, colour: bolt.colour }) %></div>
+  <div class="about-bolt">
+    <h1><%= bolt.name %></h1>
+    <dl class="facts-list">
+      <div><dt>Left</dt><dd class="num big"><%= metres(bolt.tenths) %> m<% if (!bolt.tenths) { %> <strong class="warn">Sold out</strong><% } else if (bolt.tenths < LOW_TENTHS) { %> <strong class="warn">Running low</strong><% } %></dd></div>
+      <div><dt>Price a metre</dt><dd class="num"><%= ksh(bolt.price) %></dd></div>
+      <div><dt>Worth on the shelf</dt><dd class="num"><%= ksh(worth(bolt.price, bolt.tenths)) %></dd></div>
+      <div><dt>Cloth</dt><dd><%= dyeOf(bolt.colour).name %>, <%= patternName(bolt.pattern).toLowerCase() %></dd></div>
+      <div><dt>Shelf</dt><dd><a href="/shelves/<%= bolt.shelfId %>"><%= bolt.shelfName %></a></dd></div>
+      <% if (bolt.notes) { %><div class="wide"><dt>Notes</dt><dd class="notes"><%= bolt.notes %></dd></div><% } %>
+    </dl>
+    <p class="actions"><a class="button" href="/bolts/<%= bolt.id %>/edit">Edit bolt</a><a class="text-button danger" href="/bolts/<%= bolt.id %>/remove">Remove bolt</a></p>
+  </div>
+</article>
+<%- include("partials/bottom") %>

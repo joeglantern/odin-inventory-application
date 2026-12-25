@@ -1,0 +1,67 @@
+<%- include("partials/top") %>
+<% const action = locals.editing ? `/bolts/${bolt.id}/edit` : "/bolts/new"; const count = Object.keys(errors).length;
+   const back = locals.editing ? `/bolts/${bolt.id}` : (values.shelf ? `/shelves/${values.shelf}` : "/");
+   const err = (k) => errors[k] ? ` aria-invalid="true" aria-describedby="${k}-error"` : ""; %>
+<p class="crumb"><a href="<%= back %>"><%= locals.editing ? bolt.name : "Back" %></a></p>
+<h1><%= locals.editing ? "Edit bolt" : "New bolt" %></h1>
+<% if (!shelves.length) { %>
+<section class="empty">
+  <p>A bolt needs a shelf to sit on, and there are none yet.</p>
+  <a class="button" href="/shelves/new">Put up a shelf</a>
+</section>
+<% } else { %>
+<% if (count) { %><p class="form-error" role="alert"><%= count === 1 ? "One thing to fix" : `${count} things to fix` %> before this can be saved.</p><% } %>
+<form class="form" method="POST" action="<%= action %>" novalidate data-check>
+  <div class="field<%= errors.name ? " bad" : "" %>">
+    <label for="name">Name of the cloth</label>
+    <input id="name" name="name" value="<%= values.name %>" maxlength="<%= cloth.LIMITS.bolt %>" required data-empty="Name the cloth." autocomplete="off"<%- err("name") %>>
+    <% if (errors.name) { %><p class="error" id="name-error"><%= errors.name %></p><% } %>
+  </div>
+  <div class="field<%= errors.shelf ? " bad" : "" %>">
+    <label for="shelf">Shelf</label>
+    <select id="shelf" name="shelf" required data-empty="Pick a shelf."<%- err("shelf") %>>
+      <option value="">Pick a shelf</option>
+      <% for (const s of shelves) { %><option value="<%= s.id %>"<%- String(s.id) === values.shelf ? " selected" : "" %>><%= s.name %></option><% } %>
+    </select>
+    <% if (errors.shelf) { %><p class="error" id="shelf-error"><%= errors.shelf %></p><% } %>
+  </div>
+  <fieldset class="field<%= errors.colour ? " bad" : "" %>"<%- errors.colour ? ' aria-describedby="colour-error"' : "" %>>
+    <legend>Colour</legend>
+    <div class="choices">
+      <% for (const d of dyes) { %>
+      <label class="choice"><input type="radio" name="colour" value="<%= d.id %>"<%- values.colour === d.id ? " checked" : "" %>><span class="chip"><%- include("partials/cloth", { pattern: "plain", colour: d.id }) %></span><%= d.name %></label>
+      <% } %>
+    </div>
+    <% if (errors.colour) { %><p class="error" id="colour-error"><%= errors.colour %></p><% } %>
+  </fieldset>
+  <fieldset class="field<%= errors.pattern ? " bad" : "" %>"<%- errors.pattern ? ' aria-describedby="pattern-error"' : "" %>>
+    <legend>Pattern</legend>
+    <div class="choices">
+      <% for (const p of patterns) { %>
+      <label class="choice"><input type="radio" name="pattern" value="<%= p.id %>"<%- values.pattern === p.id ? " checked" : "" %>><span class="chip"><%- include("partials/cloth", { pattern: p.id, colour: "black" }) %></span><%= p.name %></label>
+      <% } %>
+    </div>
+    <% if (errors.pattern) { %><p class="error" id="pattern-error"><%= errors.pattern %></p><% } %>
+  </fieldset>
+  <div class="pair">
+    <div class="field<%= errors.price ? " bad" : "" %>">
+      <label for="price">Price a metre, KSh</label>
+      <input id="price" name="price" value="<%= values.price %>" inputmode="numeric" maxlength="12" required data-empty="Write the price as whole shillings, like 450." autocomplete="off"<%- err("price") %>>
+      <% if (errors.price) { %><p class="error" id="price-error"><%= errors.price %></p><% } %>
+    </div>
+    <div class="field<%= errors.metres ? " bad" : "" %>">
+      <label for="metres">Metres left</label>
+      <input id="metres" name="metres" value="<%= values.metres %>" inputmode="decimal" maxlength="8" required data-empty="Write metres like 12 or 12.5." autocomplete="off"<%- err("metres") %>>
+      <% if (errors.metres) { %><p class="error" id="metres-error"><%= errors.metres %></p><% } %>
+    </div>
+  </div>
+  <div class="field<%= errors.notes ? " bad" : "" %>">
+    <label for="notes">Notes <span class="optional">(optional)</span></label>
+    <textarea id="notes" name="notes" rows="3" maxlength="<%= cloth.LIMITS.notes %>"<%- err("notes") %>><%= values.notes %></textarea>
+    <% if (errors.notes) { %><p class="error" id="notes-error"><%= errors.notes %></p><% } %>
+  </div>
+  <% if (locals.editing) { %><%- include("partials/password", { errors }) %><% } %>
+  <p class="actions"><button class="button" type="submit"><%= locals.editing ? "Save bolt" : "Add bolt" %></button><a class="text-button" href="<%= back %>">Cancel</a></p>
+</form>
+<% } %>
+<%- include("partials/bottom") %>

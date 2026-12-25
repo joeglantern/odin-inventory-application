@@ -1,0 +1,34 @@
+<%- include("partials/top") %>
+<% const { metres, ksh, tapeMetres, tapeShare, LOW_TENTHS, dyeOf, patternName } = cloth; const tape = tapeMetres(bolts); %>
+<p class="crumb"><a href="/">All shelves</a></p>
+<div class="head">
+  <h1><%= shelf.name %></h1>
+  <a class="button" href="/bolts/new?shelf=<%= shelf.id %>">Add a bolt</a>
+</div>
+<% if (shelf.about) { %><p class="lede"><%= shelf.about %></p><% } %>
+<p class="quiet-links"><a href="/shelves/<%= shelf.id %>/edit">Edit shelf</a><a class="danger" href="/shelves/<%= shelf.id %>/remove">Remove shelf</a></p>
+<% if (!bolts.length) { %>
+<section class="empty">
+  <div class="tape short" aria-hidden="true"></div>
+  <p>Nothing on this shelf yet.</p>
+  <a class="button" href="/bolts/new?shelf=<%= shelf.id %>">Add the first bolt</a>
+</section>
+<% } else { %>
+<section class="measure" aria-label="Bolts on this shelf, measured">
+  <div class="tape" aria-hidden="true">
+    <% for (let m = 0; m <= tape; m += 1) { %><span class="tick<%= m % 10 === 0 ? " ten" : m % 5 === 0 ? " five" : "" %>"><% if (m % 10 === 0) { %><span><%= m %><%= m === tape ? " m" : "" %></span><% } %></span><% } %>
+  </div>
+  <ul class="bolts">
+    <% for (const b of bolts) { const low = b.tenths > 0 && b.tenths < LOW_TENTHS; %>
+    <li class="bolt-row">
+      <div class="label">
+        <h2><a href="/bolts/<%= b.id %>"><%= b.name %></a></h2>
+        <p class="facts"><span class="num"><%= metres(b.tenths) %> m</span> left<% if (!b.tenths) { %>, <strong class="warn">sold out</strong><% } else if (low) { %>, <strong class="warn">running low</strong><% } %> · <span class="num"><%= ksh(b.price) %></span> a metre · <%= dyeOf(b.colour).name.toLowerCase() %>, <%= patternName(b.pattern).toLowerCase() %></p>
+      </div>
+      <div class="run<%= b.tenths ? "" : " out" %>"><%- include("partials/cloth", { pattern: b.pattern, colour: b.colour, share: tapeShare(b.tenths, tape) }) %></div>
+    </li>
+    <% } %>
+  </ul>
+</section>
+<% } %>
+<%- include("partials/bottom") %>

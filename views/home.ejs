@@ -1,0 +1,29 @@
+<%- include("partials/top") %>
+<% const { metres } = cloth; const boltCount = shelves.reduce((n, s) => n + s.bolts, 0); const tenths = shelves.reduce((n, s) => n + s.tenths, 0); %>
+<div class="head">
+  <h1>Shelves</h1>
+  <a class="button" href="/shelves/new">New shelf</a>
+</div>
+<% if (!shelves.length) { %>
+<section class="empty">
+  <div class="plank bare" aria-hidden="true"></div>
+  <p>No shelves yet. A shelf holds one kind of cloth, like kitenge or linen.</p>
+  <a class="button" href="/shelves/new">Put up the first shelf</a>
+</section>
+<% } else { %>
+<p class="lede"><%= shelves.length %> <%= shelves.length === 1 ? "shelf" : "shelves" %>, <%= boltCount %> <%= boltCount === 1 ? "bolt" : "bolts" %>, <%= metres(tenths) %> m of cloth</p>
+<ul class="shelves">
+  <% for (const s of shelves) { %>
+  <li class="shelf-row">
+    <div class="ends" aria-hidden="true">
+      <% for (const e of s.ends.slice(0, 12)) { %><span class="end"><%- include("partials/cloth", { pattern: e.pattern, colour: e.colour }) %></span><% } %>
+      <% if (s.ends.length > 12) { %><span class="more">+<%= s.ends.length - 12 %></span><% } %>
+    </div>
+    <div class="plank" aria-hidden="true"></div>
+    <h2><a href="/shelves/<%= s.id %>"><%= s.name %></a></h2>
+    <p class="facts"><%= s.bolts ? `${s.bolts} ${s.bolts === 1 ? "bolt" : "bolts"}, ${metres(s.tenths)} m` : "Empty" %></p>
+  </li>
+  <% } %>
+</ul>
+<% } %>
+<%- include("partials/bottom") %>

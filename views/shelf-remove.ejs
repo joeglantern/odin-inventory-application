@@ -1,0 +1,31 @@
+<%- include("partials/top") %>
+<p class="crumb"><a href="/shelves/<%= shelf.id %>"><%= shelf.name %></a></p>
+<h1>Remove <%= shelf.name %>?</h1>
+<% if (!bolts.length) { %>
+<p class="lede">The shelf is empty, so nothing else changes. This can't be undone.</p>
+<% } else if (!others.length) { %>
+<p class="lede"><%= bolts.length %> <%= bolts.length === 1 ? "bolt is" : "bolts are" %> still on it and there is no other shelf to move <%= bolts.length === 1 ? "it" : "them" %> to.</p>
+<p class="actions"><a class="button" href="/shelves/new">Put up another shelf</a><a class="text-button" href="/shelves/<%= shelf.id %>">Back to <%= shelf.name %></a></p>
+<% } else { %>
+<p class="lede">A shelf comes down only when it is empty. <%= bolts.length === 1 ? "This bolt moves" : `These ${bolts.length} bolts move` %> to the shelf you pick:</p>
+<ul class="moving">
+  <% for (const b of bolts) { %><li><span class="chip"><%- include("partials/cloth", { pattern: b.pattern, colour: b.colour }) %></span><%= b.name %></li><% } %>
+</ul>
+<% } %>
+<% if (!bolts.length || others.length) { %>
+<form class="form" method="POST" action="/shelves/<%= shelf.id %>/remove" novalidate data-check>
+  <% if (bolts.length) { %>
+  <div class="field<%= errors.moveTo ? " bad" : "" %>">
+    <label for="moveTo">Move them to</label>
+    <select id="moveTo" name="moveTo" required data-empty="Pick the shelf the bolts go to."<%- errors.moveTo ? ' aria-invalid="true" aria-describedby="moveTo-error"' : "" %>>
+      <option value="">Pick a shelf</option>
+      <% for (const s of others) { %><option value="<%= s.id %>"<%- String(s.id) === moveTo ? " selected" : "" %>><%= s.name %></option><% } %>
+    </select>
+    <% if (errors.moveTo) { %><p class="error" id="moveTo-error"><%= errors.moveTo %></p><% } %>
+  </div>
+  <% } %>
+  <%- include("partials/password", { errors }) %>
+  <p class="actions"><button class="button danger" type="submit"><%= bolts.length ? `Move ${bolts.length === 1 ? "bolt" : `${bolts.length} bolts`} and remove shelf` : "Remove shelf" %></button><a class="text-button" href="/shelves/<%= shelf.id %>">Keep it</a></p>
+</form>
+<% } %>
+<%- include("partials/bottom") %>

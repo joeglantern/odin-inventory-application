@@ -1,0 +1,2 @@
+<%# A piece of cloth filled with its dye and pattern from the defs at the top of the page. %>
+<svg class="cloth<%= locals.extra ? ` ${extra}` : "" %>" width="100%" height="100%" aria-hidden="true" focusable="false"><rect width="<%= locals.share ?? 100 %>%" height="100%" fill="url(#p-<%= pattern %>-<%= colour %>)"/></svg>
