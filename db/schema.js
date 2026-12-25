@@ -36,7 +36,7 @@ export const SHELVES = [
 ];
 export const BOLTS = [
   ["Kitenge", "Yellow wax print", "turmeric", "waves", 450, 375, "Pattern repeats every 30 cm."],
-  ["Kitenge", "Red and black wax print", "madder", "dots", 480, 120, ""],
+  ["Kitenge", "Red dot wax print", "madder", "dots", 480, 120, ""],
   ["Kitenge", "Green leaf print", "leaf", "waves", 450, 30, "Last few metres. More ordered."],
   ["Kitenge", "Indigo circles", "indigo", "dots", 520, 220, ""],
   ["Kikoi", "Sea stripe", "sky", "stripes", 600, 160, "Fringed edge on one side."],

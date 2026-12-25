@@ -46,7 +46,7 @@
   <div class="pair">
     <div class="field<%= errors.price ? " bad" : "" %>">
       <label for="price">Price a metre, KSh</label>
-      <input id="price" name="price" value="<%= values.price %>" inputmode="numeric" maxlength="12" required data-empty="Write the price as whole shillings, like 450." autocomplete="off"<%- err("price") %>>
+      <input id="price" name="price" value="<%= values.price %>" inputmode="numeric" maxlength="12" required data-empty="Whole shillings, like 450." autocomplete="off"<%- err("price") %>>
       <% if (errors.price) { %><p class="error" id="price-error"><%= errors.price %></p><% } %>
     </div>
     <div class="field<%= errors.metres ? " bad" : "" %>">

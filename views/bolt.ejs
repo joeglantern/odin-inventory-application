@@ -10,7 +10,6 @@
       <div><dt>Price a metre</dt><dd class="num"><%= ksh(bolt.price) %></dd></div>
       <div><dt>Worth on the shelf</dt><dd class="num"><%= ksh(worth(bolt.price, bolt.tenths)) %></dd></div>
       <div><dt>Cloth</dt><dd><%= dyeOf(bolt.colour).name %>, <%= patternName(bolt.pattern).toLowerCase() %></dd></div>
-      <div><dt>Shelf</dt><dd><a href="/shelves/<%= bolt.shelfId %>"><%= bolt.shelfName %></a></dd></div>
       <% if (bolt.notes) { %><div class="wide"><dt>Notes</dt><dd class="notes"><%= bolt.notes %></dd></div><% } %>
     </dl>
     <p class="actions"><a class="button" href="/bolts/<%= bolt.id %>/edit">Edit bolt</a><a class="text-button danger" href="/bolts/<%= bolt.id %>/remove">Remove bolt</a></p>

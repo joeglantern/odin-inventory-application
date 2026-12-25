@@ -75,7 +75,7 @@ export function checkBolt(body, shelfIds) {
   if (!dye(values.colour)) errors.colour = "Pick a colour.";
   if (!pattern(values.pattern)) errors.pattern = "Pick a pattern.";
   const price = parseShillings(values.price);
-  if (price === null) errors.price = "Write the price as whole shillings, like 450.";
+  if (price === null) errors.price = "Whole shillings, like 450.";
   else if (price < 1 || price > LIMITS.price) errors.price = `The price is from 1 to ${LIMITS.price.toLocaleString("en-KE")} shillings.`;
   const tenths = parseMetres(values.metres);
   if (tenths === null) errors.metres = "Write metres like 12 or 12.5.";

@@ -122,7 +122,8 @@ a:hover {
   background: var(--field);
 }
 
-.bar nav a[aria-current="page"] {
+.bar nav a[aria-current="page"],
+.bar nav a.here {
   box-shadow: inset 0 -3px 0 var(--ink);
   border-radius: 0;
 }
@@ -146,6 +147,24 @@ main:focus {
 }
 
 /* Shared pieces */
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.done::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.75rem;
+  margin: -0.2rem 0.2rem 0 0.15rem;
+  border-right: 2.5px solid #2f7d32;
+  border-bottom: 2.5px solid #2f7d32;
+  transform: rotate(45deg);
+}
+
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -592,17 +611,17 @@ textarea:focus-visible {
   gap: 0.5rem;
 }
 
-.choice {
+.field .choice {
   position: relative;
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  margin: 0 !important;
-  padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+  margin: 0;
+  padding: 0.3rem 0.9rem 0.3rem 0.35rem;
   border-radius: 8px;
   background: var(--field);
-  font-weight: 500 !important;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -631,6 +650,11 @@ textarea:focus-visible {
 .choice:has(input:checked) {
   background: var(--ink);
   color: #fff;
+}
+
+/* A white ring keeps a black or dark swatch visible on the chosen chip. */
+.choice:has(input:checked) .chip {
+  box-shadow: 0 0 0 2px #fff;
 }
 
 .choice:has(input:focus-visible) {

@@ -3,10 +3,11 @@
 // node db/populatedb.js <connection-url>   (falls back to DATABASE_URL from .env)
 import { pathToFileURL } from "node:url";
 import pg from "pg";
+import { ssl } from "./config.js";
 import { SCHEMA, SEED, SEED_VALUES } from "./schema.js";
 
 export async function populate(connectionString) {
-  const client = new pg.Client({ connectionString });
+  const client = new pg.Client({ connectionString, ssl: ssl() });
   await client.connect();
   try {
     await client.query("BEGIN");

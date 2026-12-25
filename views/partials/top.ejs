@@ -16,8 +16,9 @@
 <header class="bar">
   <a class="brand" href="/"<%- path === "/" ? ' aria-current="page"' : "" %>><img src="/mark.svg" width="28" height="28" alt="">Bolt Shelf</a>
   <nav aria-label="Shop">
-    <a href="/"<%- path === "/" ? ' aria-current="page"' : "" %>>Shelves</a>
+    <a href="/"<%- path === "/" ? ' aria-current="page"' : (path !== "/bolts/new" && path !== "/shelves/new" && /^\/(shelves|bolts)\//.test(path) ? ' class="here"' : "") %>>Shelves</a>
     <a href="/bolts/new"<%- path === "/bolts/new" ? ' aria-current="page"' : "" %>>New bolt</a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
+<% if (locals.done) { %><p class="done" role="status"><%= done %></p><% } %>

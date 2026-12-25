@@ -21,6 +21,17 @@ export function shopRouter({ isAdmin, tries }) {
     next();
   });
 
+  // After a save the next page says what happened. Only these words can be shown, never the query itself.
+  const DONE = {
+    "shelf-added": "Shelf put up.", "shelf-saved": "Shelf saved.", "shelf-removed": "Shelf removed.",
+    moved: "Bolts moved here and the old shelf removed.",
+    "bolt-added": "Bolt added.", "bolt-saved": "Bolt saved.", "bolt-removed": "Bolt removed.",
+  };
+  router.use((req, res, next) => {
+    if (req.method === "GET") res.locals.done = DONE[req.query.done] ?? "";
+    next();
+  });
+
   // Wrong passwords are counted per visitor; after five in ten minutes the guarded forms wait.
   const passwordOk = (req) => {
     if (tries.blocked(req.ip)) return "wait";
@@ -47,7 +58,7 @@ export function shopRouter({ isAdmin, tries }) {
     if (!Object.keys(errors).length) {
       try {
         const id = await db.addShelf(values);
-        return res.redirect(303, `/shelves/${id}`);
+        return res.redirect(303, `/shelves/${id}?done=shelf-added`);
       } catch (error) {
         if (!db.isTaken(error)) throw error;
         errors.name = "There is already a shelf with that name.";
@@ -78,7 +89,7 @@ export function shopRouter({ isAdmin, tries }) {
     if (!Object.keys(errors).length) {
       try {
         await db.updateShelf(shelf.id, values);
-        return res.redirect(303, `/shelves/${shelf.id}`);
+        return res.redirect(303, `/shelves/${shelf.id}?done=shelf-saved`);
       } catch (error) {
         if (!db.isTaken(error)) throw error;
         errors.name = "There is already a shelf with that name.";
@@ -118,7 +129,7 @@ export function shopRouter({ isAdmin, tries }) {
       else if (!(await db.removeEmptyShelf(shelf.id))) {
         errors.moveTo = "A bolt was just added to this shelf. Pick where it goes.";
       }
-      if (!Object.keys(errors).length) return res.redirect(303, target ? `/shelves/${target}` : "/");
+      if (!Object.keys(errors).length) return res.redirect(303, target ? `/shelves/${target}?done=moved` : "/?done=shelf-removed");
     }
     res.status(errors.password ? passwordStatus(verdict) : 400);
     await shelfRemoval(res, shelf, { errors, moveTo });
@@ -142,7 +153,7 @@ export function shopRouter({ isAdmin, tries }) {
     if (row) {
       try {
         const id = await db.addBolt(row);
-        return res.redirect(303, `/bolts/${id}`);
+        return res.redirect(303, `/bolts/${id}?done=bolt-added`);
       } catch (error) {
         if (!db.isTaken(error)) throw error;
         errors.name = "That shelf already has a bolt with this name.";
@@ -173,7 +184,7 @@ export function shopRouter({ isAdmin, tries }) {
     if (row && !errors.password) {
       try {
         await db.updateBolt(bolt.id, row);
-        return res.redirect(303, `/bolts/${bolt.id}`);
+        return res.redirect(303, `/bolts/${bolt.id}?done=bolt-saved`);
       } catch (error) {
         if (!db.isTaken(error)) throw error;
         errors.name = "That shelf already has a bolt with this name.";
@@ -195,7 +206,7 @@ export function shopRouter({ isAdmin, tries }) {
     const verdict = passwordOk(req);
     if (verdict === "ok") {
       await db.removeBolt(bolt.id);
-      return res.redirect(303, `/shelves/${bolt.shelfId}`);
+      return res.redirect(303, `/shelves/${bolt.shelfId}?done=bolt-removed`);
     }
     res.status(passwordStatus(verdict));
     res.render("bolt-remove", { title: `Remove ${bolt.name}`, bolt, errors: { password: passwordError(verdict) } });

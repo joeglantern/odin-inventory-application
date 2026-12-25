@@ -115,7 +115,7 @@ test("a shelf shows its bolts on the tape, longest bar for the most cloth", asyn
   assert.equal(status, 200);
   assert.match(html, /<h1>Kitenge<\/h1>/);
   const runs = [...html.matchAll(/<h2><a href="\/bolts\/\d+">([^<]+)<\/a><\/h2>[\s\S]*?<rect width="([\d.]+)%"/g)].map((m) => [m[1], Number(m[2])]);
-  assert.deepEqual(runs, [["Green leaf print", 6], ["Indigo circles", 44], ["Red and black wax print", 24], ["Yellow wax print", 75]]);
+  assert.deepEqual(runs, [["Green leaf print", 6], ["Indigo circles", 44], ["Red dot wax print", 24], ["Yellow wax print", 75]]);
   assert.match(html, /3 m<\/span> left, <strong class="warn">running low<\/strong>/);
   const plain = await get(`/shelves/${await idOf("shelves", "Plain cotton")}`);
   assert.match(plain.html, /0 m<\/span> left, <strong class="warn">sold out<\/strong>/);
@@ -148,7 +148,9 @@ test("a new shelf is saved and opens; a blank or taken name is refused with the 
   const made = await post("/shelves/new", { name: "  Wool ", about: "Winter stock" });
   assert.equal(made.status, 303);
   const id = await idOf("shelves", "Wool");
-  assert.equal(made.headers.get("location"), `/shelves/${id}`);
+  assert.equal(made.headers.get("location"), `/shelves/${id}?done=shelf-added`);
+  assert.match((await get(made.headers.get("location"))).html, /<p class="done" role="status">Shelf put up.<\/p>/);
+  assert.ok(!(await get(`/shelves/${id}?done=Paid in full`)).html.includes('class="done"'), "only known words are shown");
   const blank = await post("/shelves/new", { name: " ", about: "kept" });
   assert.equal(blank.status, 400);
   assert.match(blank.html, /Give the shelf a name./);
@@ -227,7 +229,7 @@ test("removing a bolt asks on its own page, needs the password, and never happen
   assert.ok(await one("SELECT 1 AS here FROM bolts WHERE id = $1", [id]));
   const gone = await post(`/bolts/${id}/remove`, { password: ADMIN });
   assert.equal(gone.status, 303);
-  assert.equal(gone.headers.get("location"), `/shelves/${await idOf("shelves", "Plain cotton")}`);
+  assert.equal(gone.headers.get("location"), `/shelves/${await idOf("shelves", "Plain cotton")}?done=bolt-removed`);
   assert.equal(await one("SELECT 1 AS here FROM bolts WHERE id = $1", [id]), undefined);
   assert.equal((await post(`/bolts/${id}/remove`, { password: ADMIN })).status, 404);
 });
@@ -236,7 +238,7 @@ test("an empty shelf comes down with the password", async () => {
   const id = await idOf("shelves", "Linen");
   const res = await post(`/shelves/${id}/remove`, { password: ADMIN });
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get("location"), "/");
+  assert.equal(res.headers.get("location"), "/?done=shelf-removed");
   assert.equal(await one("SELECT 1 AS here FROM shelves WHERE id = $1", [id]), undefined);
 });
 
@@ -244,7 +246,7 @@ test("a shelf with bolts comes down only by moving them, all in one go", async (
   const id = await idOf("shelves", "Kikoi");
   const to = await idOf("shelves", "Linen");
   const page = await get(`/shelves/${id}/remove`);
-  assert.match(page.html, /These 2 bolts move to the shelf you pick/);
+  assert.match(page.html, /These 2 bolts move to the shelf you pick, then the empty shelf comes down/);
   assert.match(page.html, /Move 2 bolts and remove shelf/);
   const noTarget = await post(`/shelves/${id}/remove`, { password: ADMIN });
   assert.equal(noTarget.status, 400);
@@ -254,7 +256,7 @@ test("a shelf with bolts comes down only by moving them, all in one go", async (
   assert.equal((await one("SELECT count(*)::int AS n FROM bolts WHERE shelf_id = $1", [id])).n, 2);
   const moved = await post(`/shelves/${id}/remove`, { password: ADMIN, moveTo: String(to) });
   assert.equal(moved.status, 303);
-  assert.equal(moved.headers.get("location"), `/shelves/${to}`);
+  assert.equal(moved.headers.get("location"), `/shelves/${to}?done=moved`);
   assert.equal((await one("SELECT count(*)::int AS n FROM bolts WHERE shelf_id = $1", [to])).n, 2);
   assert.equal(await one("SELECT 1 AS here FROM shelves WHERE id = $1", [id]), undefined);
 });

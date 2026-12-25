@@ -3,14 +3,14 @@
 <p class="crumb"><a href="/">All shelves</a></p>
 <div class="head">
   <h1><%= shelf.name %></h1>
-  <a class="button" href="/bolts/new?shelf=<%= shelf.id %>">Add a bolt</a>
+  <% if (bolts.length) { %><a class="button" href="/bolts/new?shelf=<%= shelf.id %>">Add a bolt</a><% } %>
 </div>
 <% if (shelf.about) { %><p class="lede"><%= shelf.about %></p><% } %>
 <p class="quiet-links"><a href="/shelves/<%= shelf.id %>/edit">Edit shelf</a><a class="danger" href="/shelves/<%= shelf.id %>/remove">Remove shelf</a></p>
 <% if (!bolts.length) { %>
 <section class="empty">
-  <div class="tape short" aria-hidden="true"></div>
-  <p>Nothing on this shelf yet.</p>
+  <div class="plank bare" aria-hidden="true"></div>
+  <p>Nothing on this shelf.</p>
   <a class="button" href="/bolts/new?shelf=<%= shelf.id %>">Add the first bolt</a>
 </section>
 <% } else { %>
